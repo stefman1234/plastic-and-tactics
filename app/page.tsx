@@ -1,8 +1,22 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { supabaseAdmin } from '@/lib/supabase';
+import { formatDistanceToNow } from 'date-fns';
 
-export default function Home() {
+async function getLatestNews() {
+  const { data: news } = await supabaseAdmin
+    .from('news')
+    .select('id, title, slug, excerpt, published_at, author:users(name)')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(3);
+
+  return news || [];
+}
+
+export default async function Home() {
+  const latestNews = await getLatestNews();
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Hero Section */}
@@ -111,6 +125,50 @@ export default function Home() {
           </Card>
         </div>
       </div>
+
+      {/* Latest News Section */}
+      {latestNews.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-3xl font-bold text-slate-900">Latest News</h2>
+            <Link href="/news">
+              <Button variant="outline">View All News</Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {latestNews.map((article: any) => (
+              <Card key={article.id} className="hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <CardTitle className="line-clamp-2">
+                    <Link href={`/news/${article.slug}`} className="hover:text-blue-600">
+                      {article.title}
+                    </Link>
+                  </CardTitle>
+                  <CardDescription>
+                    {article.published_at && (
+                      <span className="text-sm">
+                        {formatDistanceToNow(new Date(article.published_at), { addSuffix: true })}
+                        {article.author?.name && ` • by ${article.author.name}`}
+                      </span>
+                    )}
+                  </CardDescription>
+                </CardHeader>
+                {article.excerpt && (
+                  <CardContent>
+                    <p className="text-slate-600 line-clamp-3">{article.excerpt}</p>
+                    <Link href={`/news/${article.slug}`}>
+                      <Button variant="link" className="px-0 mt-2">
+                        Read more →
+                      </Button>
+                    </Link>
+                  </CardContent>
+                )}
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* CTA Section */}
       <div className="bg-slate-900 text-white">

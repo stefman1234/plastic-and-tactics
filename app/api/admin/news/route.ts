@@ -36,11 +36,15 @@ export async function GET() {
 // POST /api/admin/news - Create news article
 export async function POST(request: NextRequest) {
   try {
-    const session = await requireRole(['admin', 'staff']);
-    const authorId = (session.user as any).id;
+    console.log('POST /api/admin/news - Starting...');
+    const user = await requireRole(['admin', 'staff']);
+    console.log('User obtained:', user?.email);
+    const authorId = (user as any).id;
+    console.log('Author ID:', authorId);
 
     const body = await request.json();
     const { title, slug, content, excerpt, featured_image, status, tags } = body;
+    console.log('Request body:', { title, slug, status });
 
     // Validate required fields
     if (!title || !slug || !content) {
@@ -81,6 +85,7 @@ export async function POST(request: NextRequest) {
       newsData.published_at = new Date().toISOString();
     }
 
+    console.log('Attempting to insert news with data:', newsData);
     const { data: news, error } = await supabaseAdmin
       .from('news')
       .insert(newsData)
@@ -92,17 +97,20 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error('Error creating news:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
       return NextResponse.json(
-        { error: 'Failed to create news article' },
+        { error: 'Failed to create news article', details: error.message },
         { status: 500 }
       );
     }
 
+    console.log('News created successfully:', news.id);
     return NextResponse.json({ news }, { status: 201 });
   } catch (error) {
     console.error('News POST error:', error);
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', message: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     );
   }

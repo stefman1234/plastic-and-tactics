@@ -1,15 +1,30 @@
 import { supabaseAdmin } from '@/lib/supabase';
 import { ProductCard } from './product-card';
 
-async function getProducts() {
-  const { data: products, error } = await supabaseAdmin
+async function getProducts(categorySlug?: string) {
+  let query = supabaseAdmin
     .from('products')
     .select(`
       *,
       category:categories!products_category_id_fkey(id, name, slug)
     `)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false });
+    .eq('is_active', true);
+
+  // Filter by category if provided
+  if (categorySlug) {
+    // First get the category ID from the slug
+    const { data: category } = await supabaseAdmin
+      .from('categories')
+      .select('id')
+      .eq('slug', categorySlug)
+      .single();
+
+    if (category) {
+      query = query.eq('category_id', category.id);
+    }
+  }
+
+  const { data: products, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     console.error('Error fetching products:', error);
@@ -33,9 +48,15 @@ async function getCategories() {
   return categories || [];
 }
 
-export default async function ProductsPage() {
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const params = await searchParams;
+  const categorySlug = params.category;
   const [products, categories] = await Promise.all([
-    getProducts(),
+    getProducts(categorySlug),
     getCategories(),
   ]);
 
@@ -55,7 +76,11 @@ export default async function ProductsPage() {
             <div className="flex flex-wrap gap-2">
               <a
                 href="/products"
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                className={`px-4 py-2 rounded-md transition-colors ${
+                  !categorySlug
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+                }`}
               >
                 All Products
               </a>
@@ -63,7 +88,11 @@ export default async function ProductsPage() {
                 <a
                   key={category.id}
                   href={`/products?category=${category.slug}`}
-                  className="px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-md hover:bg-slate-50 transition-colors"
+                  className={`px-4 py-2 rounded-md transition-colors ${
+                    categorySlug === category.slug
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+                  }`}
                 >
                   {category.name}
                 </a>

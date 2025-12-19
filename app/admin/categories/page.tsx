@@ -1,25 +1,43 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { supabaseAdmin } from '@/lib/supabase';
 import { CategoriesTable } from './categories-table';
 
-async function getCategories() {
-  const { data: categories, error } = await supabaseAdmin
-    .from('categories')
-    .select('*')
-    .order('name');
-
-  if (error) {
-    console.error('Error fetching categories:', error);
-    return [];
-  }
-
-  return categories || [];
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
 }
 
-export default async function CategoriesPage() {
-  const categories = await getCategories();
+export default function CategoriesPage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchCategories() {
+    try {
+      const response = await fetch('/api/categories');
+      const data = await response.json();
+      if (response.ok) {
+        setCategories(data.categories);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  if (loading) {
+    return <div className="px-4 py-6">Loading...</div>;
+  }
 
   return (
     <div className="px-4 py-6 sm:px-0">
@@ -41,7 +59,7 @@ export default async function CategoriesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CategoriesTable categories={categories} />
+          <CategoriesTable categories={categories} onCategoryDeleted={fetchCategories} />
         </CardContent>
       </Card>
     </div>

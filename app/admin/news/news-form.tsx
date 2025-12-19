@@ -160,7 +160,7 @@ export function NewsForm({ news, mode }: NewsFormProps) {
               required
               disabled={isLoading}
               placeholder="article-url-slug"
-              pattern="[a-z0-9-]+"
+              pattern="[a-z0-9\-]+"
               title="Only lowercase letters, numbers, and hyphens"
             />
             <p className="text-xs text-slate-500">

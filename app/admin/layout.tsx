@@ -65,6 +65,18 @@ export default async function AdminLayout({
                   Bookings
                 </Link>
                 <Link
+                  href="/admin/tables"
+                  className="border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                >
+                  Tables
+                </Link>
+                <Link
+                  href="/admin/news"
+                  className="border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                >
+                  News
+                </Link>
+                <Link
                   href="/admin/users"
                   className="border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                 >
