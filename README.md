@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plastic and Tactics - Warhammer Gaming Store Platform
 
-## Getting Started
+A comprehensive e-commerce, community, and hobby management platform for a Games Workshop retail store.
 
-First, run the development server:
+## 🚀 Quick Start
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Prerequisites
+- Node.js 20+
+- Supabase account
+- SendGrid account (for emails)
+- Stripe account (test mode)
+
+### Installation
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Configure environment variables**
+   ```bash
+   cp .env.local.example .env.local
+   # Edit .env.local with your actual API keys
+   ```
+
+3. **Set up database**
+   - Create a Supabase project
+   - Run the SQL schema in `lib/db/schema.sql` in your Supabase SQL editor
+   - Update `.env.local` with your Supabase credentials
+
+4. **Run development server**
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## 📚 Documentation
+
+- **[SETUP.md](SETUP.md)** - Complete setup guide
+- **[PROJECT-STATUS.md](PROJECT-STATUS.md)** - Current project status
+- **[BUILD-OUT-PLAN.md](BUILD-OUT-PLAN.md)** - Full development plan
+- **[PROJECT-TIMELINE.md](PROJECT-TIMELINE.md)** - Project timeline
+
+## 🏗️ Tech Stack
+
+- **Framework:** Next.js 14 (App Router)
+- **Language:** TypeScript
+- **Database:** Supabase (PostgreSQL)
+- **Auth:** NextAuth.js
+- **UI:** Tailwind CSS + shadcn/ui
+- **Email:** SendGrid
+- **Payments:** Stripe
+- **Deployment:** Google Cloud Run
+
+## 📂 Project Structure
+
+```
+plastic-and-tactics/
+├── app/               # Next.js app router
+│   ├── api/          # API routes
+│   └── page.tsx      # Home page
+├── components/        # React components
+│   └── ui/           # shadcn/ui components
+├── lib/              # Utilities
+│   ├── db/           # Database utilities
+│   ├── auth.ts       # Auth helpers
+│   └── supabase.ts   # Supabase client
+├── types/            # TypeScript types
+└── middleware.ts     # Route protection
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🎯 Phase 1 Features (✅ Complete)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Core Infrastructure
+- [x] Next.js 14 with TypeScript and App Router
+- [x] Supabase PostgreSQL database with RLS
+- [x] NextAuth.js v5 authentication system
+- [x] Tailwind CSS + shadcn/ui components
+- [x] Role-based access control (guest, user, premium, staff, admin)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### E-Commerce
+- [x] Product catalog with categories and filtering
+- [x] Product management (admin interface)
+- [x] Shopping cart with persistence
+- [x] Checkout flow with shipping options
+- [x] Order management system
+- [x] Order status tracking
+- [x] Admin order dashboard
 
-## Learn More
+### Table Booking
+- [x] Gaming table booking system
+- [x] Visual availability calendar
+- [x] Booking management (user and admin)
+- [x] Booking status updates
 
-To learn more about Next.js, take a look at the following resources:
+### Content Management
+- [x] News/announcements CMS
+- [x] Public news listing and detail pages
+- [x] Admin content management interface
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Admin Features
+- [x] Comprehensive admin dashboard with metrics
+- [x] User management
+- [x] Product inventory management
+- [x] Order processing and fulfillment
+- [x] Booking management
+- [x] Low stock alerts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Email Notifications
+- [x] SendGrid integration
+- [x] Order confirmation emails
+- [x] Booking confirmation emails
+- [x] Welcome emails
+- [x] Order status update emails
 
-## Deploy on Vercel
+### DevOps
+- [x] Docker containerization
+- [x] Google Cloud Run deployment configuration
+- [x] GitHub Actions CI/CD pipeline
+- [x] Health check endpoints
+- [x] Production-ready security headers
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🔐 Security
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Row Level Security (RLS) enabled in Supabase
+- JWT-based authentication
+- Protected API routes
+- Secure password hashing
+- Environment variable protection
+
+## 📝 Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+
+## 🤝 Contributing
+
+This is a private project. See development guidelines in the project documentation.
+
+## 📄 License
+
+Proprietary - Plastic and Tactics © 2025
+
+## 📞 Support
+
+For setup help, see [SETUP.md](SETUP.md) or review the build plan documentation.

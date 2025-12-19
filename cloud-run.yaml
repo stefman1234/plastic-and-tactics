@@ -1,0 +1,121 @@
+# Google Cloud Run Service Configuration
+# Deploy with: gcloud run services replace cloud-run.yaml
+
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: plastic-and-tactics
+  labels:
+    cloud.googleapis.com/location: europe-west2
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+spec:
+  template:
+    metadata:
+      annotations:
+        # Autoscaling
+        autoscaling.knative.dev/minScale: '1'
+        autoscaling.knative.dev/maxScale: '10'
+
+        # CPU allocation
+        run.googleapis.com/cpu-throttling: 'true'
+
+        # Startup probe
+        run.googleapis.com/startup-cpu-boost: 'true'
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      serviceAccountName: plastic-and-tactics-sa
+
+      containers:
+      - name: plastic-and-tactics
+        # Replace with your actual image
+        image: gcr.io/PROJECT_ID/plastic-and-tactics:latest
+
+        ports:
+        - name: http1
+          containerPort: 3000
+
+        env:
+        # Database
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: database-url
+              key: latest
+
+        - name: NEXT_PUBLIC_SUPABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: supabase-url
+              key: latest
+
+        - name: NEXT_PUBLIC_SUPABASE_ANON_KEY
+          valueFrom:
+            secretKeyRef:
+              name: supabase-anon-key
+              key: latest
+
+        - name: SUPABASE_SERVICE_ROLE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: supabase-service-role-key
+              key: latest
+
+        # Auth
+        - name: NEXTAUTH_URL
+          value: https://plastic-and-tactics.run.app
+
+        - name: NEXTAUTH_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: nextauth-secret
+              key: latest
+
+        # Email (SendGrid)
+        - name: SENDGRID_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: sendgrid-api-key
+              key: latest
+
+        - name: SENDGRID_FROM_EMAIL
+          value: noreply@plasticandtactics.com
+
+        # Environment
+        - name: NODE_ENV
+          value: production
+
+        - name: NEXT_TELEMETRY_DISABLED
+          value: '1'
+
+        resources:
+          limits:
+            cpu: '2'
+            memory: 2Gi
+          requests:
+            cpu: '1'
+            memory: 512Mi
+
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+        startupProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          initialDelaySeconds: 0
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 30
+
+  traffic:
+  - percent: 100
+    latestRevision: true
